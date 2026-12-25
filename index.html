@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script>const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwfr1V0jha42KjcGjcHH1NSOnDxfFfidDc4kXyAYmbIYvsdB2oRWsFeyJ0G7azjyRFWVg/exec";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra 10 phút – New HSK 2 | Cô Hà</title>
+<style>
+  :root { --coral:#E8742A; --coral2:#F59E6B; --kem:#FFF8EF; --vien:#F3D9C4; --chu:#3A2A20; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--kem); color:var(--chu); font-family:"Times New Roman",serif; font-size:17px; }
+  .zh { font-family:SimSun,"Songti SC","Noto Serif CJK SC",serif; font-size:21px; }
+  header { background:var(--coral); color:#fff; text-align:center; padding:14px 10px; }
+  header h1 { margin:0; font-size:20px; letter-spacing:.5px; }
+  header p { margin:4px 0 0; font-size:15px; opacity:.95; }
+  main { max-width:820px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid var(--vien); border-radius:12px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-weight:bold; margin:12px 0 4px; }
+  input[type=text] { width:100%; padding:10px; font-size:17px; border:1px solid #d9b99f; border-radius:8px; font-family:inherit; }
+  button { background:var(--coral); color:#fff; border:none; border-radius:8px; padding:11px 20px; font-size:17px; cursor:pointer; font-family:inherit; }
+  button:disabled { background:#ccc; cursor:default; }
+  button.phu { background:#fff; color:var(--coral); border:1px solid var(--coral); padding:6px 12px; font-size:15px; }
+  .loi { color:#c0392b; margin-top:10px; min-height:20px; }
+  .bai { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--vien); gap:10px; }
+  h2 { color:var(--coral); font-size:19px; margin:0 0 10px; border-bottom:2px solid var(--coral); padding-bottom:4px; }
+  .cau { margin:10px 0; line-height:1.9; }
+  select { font-size:17px; padding:3px 6px; border:1px solid #d9b99f; border-radius:6px; background:#fffaf5; }
+  .khung { background:#FCE4D6; border-radius:8px; padding:8px 12px; margin:8px 0; }
+  .opt { display:block; padding:4px 8px; margin:3px 0 3px 20px; border-radius:6px; cursor:pointer; }
+  .opt:hover { background:#fff3e8; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; min-height:42px; }
+  .chip { background:#fff3e8; border:1px solid var(--coral2); border-radius:18px; padding:5px 12px; cursor:pointer; user-select:none; }
+  .chip.da { display:none; }
+  .dap { border:2px dashed var(--coral2); border-radius:8px; padding:6px; background:#fffdf9; }
+  .dap .chip { background:var(--coral); color:#fff; }
+  #dongHo { position:sticky; top:0; z-index:5; background:#fff; border-bottom:2px solid var(--coral); text-align:center; padding:8px; font-size:20px; font-weight:bold; }
+  #dongHo.gap { color:#c0392b; }
+  .diem { font-size:48px; color:var(--coral); font-weight:bold; text-align:center; margin:10px 0; }
+  footer { text-align:center; color:#8a7464; font-size:14px; padding:20px 10px; }
+  .an { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HỌC TIẾNG TRUNG QUỐC CÔ HÀ</h1>
+  <p>Kiểm tra 10 phút – Giáo trình New HSK 2</p>
+</header>
+<div id="dongHo" class="an"></div>
+<main>
+  <!-- ĐĂNG NHẬP -->
+  <section id="mhDangNhap" class="card">
+    <h2>Thông tin học viên</h2>
+    <label>Họ và tên</label><input id="hoTen" type="text" placeholder="VD: Nguyễn Thị Lan" autocomplete="name">
+    <label>Mã lớp</label><input id="maLop" type="text" placeholder="Cô sẽ cho mã lớp">
+    <label>Mã phòng</label><input id="maPhong" type="text" placeholder="Cô sẽ đọc mã phòng trong giờ kiểm tra">
+    <div style="margin-top:16px"><button id="btnVao" onclick="vao()">Vào phòng kiểm tra</button></div>
+    <div class="loi" id="loiDN"></div>
+  </section>
+
+  <!-- CHỌN BÀI -->
+  <section id="mhChonBai" class="card an">
+    <h2 id="chaoHV"></h2>
+    <p>Chọn bài kiểm tra. Mỗi bài làm trong <b id="soPhut"></b> phút, 20 câu, mỗi câu 0,5 điểm. Hết giờ bài sẽ tự nộp.</p>
+    <div id="dsBai"></div>
+    <div class="loi" id="loiCB"></div>
+  </section>
+
+  <!-- LÀM BÀI -->
+  <section id="mhLamBai" class="an"></section>
+
+  <!-- KẾT QUẢ -->
+  <section id="mhKetQua" class="card an" style="text-align:center">
+    <h2>Em đã nộp bài</h2>
+    <div class="diem" id="diem"></div>
+    <p id="ctDiem"></p>
+    <button onclick="veChonBai()">Về danh sách bài</button>
+  </section>
+</main>
+<footer>Học tiếng Trung Quốc Cô Hà · Zalo 0914490382</footer>
+
+<script>
+function api(action, args){
+  return fetch(SCRIPT_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, args: args }) })
+    .then(function(r){ if (!r.ok) throw new Error('Máy chủ trả lỗi ' + r.status); return r.json(); });
+}
+var HV = {}, DE = null, TOKEN = '', conLai = 0, timer = null, daNop = false, IV_CHON = [];
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function hien(id){ ['mhDangNhap','mhChonBai','mhLamBai','mhKetQua'].forEach(function(x){ $(x).classList.toggle('an', x !== id); }); window.scrollTo(0,0); }
+
+function vao(){
+  HV = { hoTen: $('hoTen').value.trim(), maLop: $('maLop').value.trim(), maPhong: $('maPhong').value.trim() };
+  if (!HV.hoTen || !HV.maLop || !HV.maPhong) { $('loiDN').textContent = 'Em nhập đủ họ tên, mã lớp và mã phòng nhé.'; return; }
+  $('btnVao').disabled = true; $('loiDN').textContent = 'Đang kiểm tra...';
+  api('dangNhap', [HV.hoTen, HV.maLop, HV.maPhong]).then(function(r){
+    $('btnVao').disabled = false;
+    if (!r.ok) { $('loiDN').textContent = r.msg; return; }
+    $('loiDN').textContent = ''; veDanhSach(r);
+  }).catch(function(e){ $('btnVao').disabled = false; $('loiDN').textContent = 'Lỗi kết nối: ' + e.message; });
+}
+
+function veDanhSach(r){
+  $('chaoHV').textContent = 'Chào ' + r.hoTen + ' – ' + r.tenLop;
+  $('soPhut').textContent = r.phut;
+  $('dsBai').innerHTML = r.baiList.map(function(b){
+    var het = b.daLam >= r.soLan;
+    return '<div class="bai"><div><b>Bài ' + b.bai + '</b> <span class="zh">' + esc(b.tieuDe) + '</span><br><small>Đã làm ' + b.daLam + '/' + r.soLan + ' lần</small></div>' +
+      '<button ' + (het ? 'disabled' : '') + ' onclick="batDau(' + b.bai + ', this)">' + (het ? 'Hết lượt' : 'Bắt đầu') + '</button></div>';
+  }).join('');
+  hien('mhChonBai');
+}
+function veChonBai(){ $('dongHo').classList.add('an'); vao(); }
+
+function batDau(bai, btn){
+  if (!confirm('Bắt đầu làm Bài ' + bai + '? Đồng hồ sẽ chạy ngay.')) return;
+  btn.disabled = true; $('loiCB').textContent = 'Đang tải đề...';
+  api('batDau', [HV.hoTen, HV.maLop, HV.maPhong, bai]).then(function(r){
+    btn.disabled = false;
+    if (!r.ok) { $('loiCB').textContent = r.msg; return; }
+    $('loiCB').textContent = ''; DE = r; TOKEN = r.token; daNop = false; veDe(); chayDongHo(r.giay);
+  }).catch(function(e){ btn.disabled = false; $('loiCB').textContent = 'Lỗi kết nối: ' + e.message; });
+}
+
+function chonAF(name, n){
+  var s = '<select name="' + name + '"><option value="">--</option>';
+  for (var i = 0; i < n; i++) { var c = 'ABCDEF'[i]; s += '<option>' + c + '</option>'; }
+  return s + '</select>';
+}
+
+function veDe(){
+  var h = '<div class="card"><h2>Bài ' + DE.bai + ': <span class="zh">' + esc(DE.tieuDe) + '</span></h2><p>' + esc(HV.hoTen) + '</p></div>';
+  // I
+  h += '<div class="card"><h2>一、为下列词语选择正确的意思（第1—5题）</h2><div class="khung">' +
+    DE.I.meanings.map(function(m,i){ return '<b>' + 'ABCDEF'[i] + '.</b> ' + esc(m); }).join('&nbsp;&nbsp;&nbsp; ') + '</div>';
+  DE.I.words.forEach(function(w,i){ h += '<div class="cau">' + (i+1) + '. <span class="zh">' + esc(w) + '</span> &nbsp;→ ' + chonAF('I'+i, DE.I.meanings.length) + '</div>'; });
+  h += '</div>';
+  // II
+  h += '<div class="card"><h2>二、选词填空（第6—10题）（有一个词是多余的）</h2><div class="khung zh">' +
+    DE.II.bank.map(function(w,i){ return '<b>' + 'ABCDEF'[i] + '.</b> ' + esc(w); }).join('&nbsp;&nbsp;&nbsp; ') + '</div>';
+  DE.II.sents.forEach(function(s,i){
+    h += '<div class="cau zh">' + (i+6) + '. ' + esc(s).replace('___', ' ' + chonAF('II'+i, DE.II.bank.length) + ' ') + '</div>';
+  });
+  h += '</div>';
+  // III
+  h += '<div class="card"><h2>三、选择正确答案（第11—16题）</h2>';
+  DE.III.forEach(function(q,i){
+    h += '<div class="cau"><div class="zh">' + (i+11) + '. ' + esc(q.q).replace('___','______') + '</div>';
+    q.opts.forEach(function(o,j){ var c = 'ABC'[j];
+      h += '<label class="opt zh" style="font-weight:normal"><input type="radio" name="III' + i + '" value="' + c + '"> ' + c + '. ' + esc(o) + '</label>'; });
+    h += '</div>';
+  });
+  h += '</div>';
+  // IV
+  h += '<div class="card"><h2>四、连词成句（第17—20题）</h2><p><small>Bấm lần lượt các từ để xếp thành câu. Bấm vào từ trong khung câu để gỡ ra.</small></p>';
+  IV_CHON = DE.IV.map(function(){ return []; });
+  DE.IV.forEach(function(q,i){
+    h += '<div class="cau"><b>' + (i+17) + '.</b><div class="chips zh" id="nguon' + i + '">' +
+      q.chips.map(function(c,j){ return '<span class="chip" id="c' + i + '_' + j + '" onclick="chonChip(' + i + ',' + j + ')">' + esc(c) + '</span>'; }).join('') +
+      '</div><div class="chips dap zh" id="dap' + i + '"></div><button class="phu" onclick="xoaCau(' + i + ')">Làm lại câu này</button></div>';
+  });
+  h += '</div><div class="card" style="text-align:center"><button id="btnNop" onclick="nop(false)">Nộp bài</button><div class="loi" id="loiNop"></div></div>';
+  $('mhLamBai').innerHTML = h;
+  hien('mhLamBai');
+}
+
+function chonChip(i,j){
+  if (IV_CHON[i].indexOf(j) >= 0) return;
+  IV_CHON[i].push(j); $('c'+i+'_'+j).classList.add('da'); veDap(i);
+}
+function goChip(i,k){ var j = IV_CHON[i][k]; IV_CHON[i].splice(k,1); $('c'+i+'_'+j).classList.remove('da'); veDap(i); }
+function xoaCau(i){ IV_CHON[i].slice().forEach(function(j){ $('c'+i+'_'+j).classList.remove('da'); }); IV_CHON[i] = []; veDap(i); }
+function veDap(i){
+  $('dap'+i).innerHTML = IV_CHON[i].map(function(j,k){ return '<span class="chip" onclick="goChip(' + i + ',' + k + ')">' + esc(DE.IV[i].chips[j]) + '</span>'; }).join('');
+}
+
+function chayDongHo(giay){
+  conLai = giay; clearInterval(timer); $('dongHo').classList.remove('an','gap');
+  var ve = function(){ var m = Math.floor(conLai/60), s = conLai%60; $('dongHo').textContent = 'Còn lại ' + m + ':' + (s<10?'0':'') + s; if (conLai <= 60) $('dongHo').classList.add('gap'); };
+  ve();
+  timer = setInterval(function(){ conLai--; ve(); if (conLai <= 0) { clearInterval(timer); nop(true); } }, 1000);
+}
+
+function layTraLoi(){
+  var v = function(name){ var el = document.querySelector('[name="' + name + '"]'); return el ? el.value : ''; };
+  var r = function(name){ var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
+  return {
+    I: DE.I.words.map(function(_,i){ return v('I'+i); }),
+    II: DE.II.sents.map(function(_,i){ return v('II'+i); }),
+    III: DE.III.map(function(_,i){ return r('III'+i); }),
+    IV: DE.IV.map(function(q,i){ return IV_CHON[i].map(function(j){ return q.chips[j]; }).join(''); })
+  };
+}
+
+function nop(tuDong){
+  if (daNop) return;
+  if (!tuDong && !confirm('Em chắc chắn nộp bài?')) return;
+  daNop = true; clearInterval(timer);
+  $('btnNop').disabled = true; $('loiNop').textContent = tuDong ? 'Hết giờ – đang tự nộp bài...' : 'Đang nộp bài...';
+  var tl = layTraLoi(), lan = 0;
+  var gui = function(){
+    api('nopBai', [TOKEN, tl]).then(function(r){
+      if (!r.ok) { $('loiNop').textContent = r.msg; return; }
+      $('dongHo').classList.add('an'); DE = null;
+      $('diem').textContent = String(r.diem).replace('.', ',') + ' / 10';
+      $('ctDiem').textContent = 'Số câu đúng: ' + r.dung + '/20' + (r.tre ? ' (nộp trễ)' : '');
+      hien('mhKetQua');
+    }).catch(function(e){
+      if (++lan < 3) { $('loiNop').textContent = 'Mạng chậm, đang thử nộp lại (' + lan + ')...'; setTimeout(gui, 3000); }
+      else { $('loiNop').textContent = 'Không nộp được: ' + e.message + '. Đừng đóng trang, báo cô ngay.'; daNop = false; $('btnNop').disabled = false; }
+    });
+  };
+  gui();
+}
+window.addEventListener('beforeunload', function(e){ if (DE && !daNop) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
